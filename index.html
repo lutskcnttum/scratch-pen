@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Малюємо в Scratch</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Інтерактивний навчальний сайт, де учні вчаться малювати в Scratch: система координат, лінійні алгоритми, розгалуження та цикли. Учень складає програму з кольорових блоків, запускає її на сцені, виконує завдання з перевіркою та проходить тести.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=Unbounded:wght@600;800&display=swap">
+<style>
+/* layout: теми-вкладки, пояснення, майстерня (палітра | скрипт | сцена), тест */
+:root{--bg:#eef3fb;--card:#fff;--fg:#1d2540;--muted:#586282;--line:#d3dcec;--accent:#3b5bdb;--ok:#177a45;--bad:#b3362b;
+--motion:#3f7fe0;--pen:#0b8a62;--control:#c97a00;--event:#a87b00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121728;--card:#1b2238;--fg:#e9edfa;--muted:#a4aecd;--line:#303a5a;--accent:#8ea2ff;--ok:#5fd394;--bad:#ff8d80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121728;--card:#1b2238;--fg:#e9edfa;--muted:#a4aecd;--line:#303a5a;--accent:#8ea2ff;--ok:#5fd394;--bad:#ff8d80;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 Nunito,system-ui,sans-serif}
+.wrap{max-width:1150px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:Unbounded,Nunito,sans-serif;line-height:1.25;margin:0 0 10px;text-wrap:balance}
+h1{font-size:clamp(1.5rem,5vw,2.3rem)}h2{font-size:1.25rem}h3{font-size:1rem}
+p{margin:0 0 10px;max-width:68ch}
+button,input,select{font:inherit;color:inherit}
+button:disabled{opacity:.45;cursor:default}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;font-weight:600}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+nav button[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--card)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;min-width:0}
+.lab{display:grid;grid-template-columns:210px minmax(0,1fr) minmax(0,480px);gap:16px;margin-bottom:16px}
+.lab>.card{margin:0;padding:14px}
+@media(max-width:980px){.lab{grid-template-columns:minmax(0,1fr)}}
+.blk{display:flex;flex-wrap:wrap;align-items:center;gap:5px;color:#fff;border-radius:8px;padding:6px 8px;font-weight:800;font-size:.86rem;margin:3px 0}
+.m{background:var(--motion)}.p{background:var(--pen)}.c{background:var(--control)}.e{background:var(--event)}
+.pal button{width:100%;text-align:left;color:#fff;border:0;margin:3px 0;font-size:.85rem;font-weight:800}
+.blk input,.blk select{width:58px;border:0;border-radius:12px;padding:1px 6px;background:#fff;color:#1d2540;text-align:center}
+.blk select{width:auto}
+.blk .tools{margin-left:auto;display:flex;gap:2px}
+.blk .tools button{background:rgba(0,0,0,.22);border:0;color:#fff;padding:0 7px}
+.inner{margin-left:14px;border-left:8px solid var(--control);padding-left:6px}
+.slot{width:100%;border:2px dashed var(--line);background:transparent;color:var(--muted);font-size:.8rem;padding:3px}
+.slot.on{border-color:var(--accent);color:var(--accent)}
+#guess canvas{max-width:640px;touch-action:auto}
+canvas{width:100%;height:auto;aspect-ratio:4/3;background:#fff;border:1px solid var(--line);border-radius:10px;display:block;touch-action:manipulation}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.go{background:#177a45;border-color:#177a45;color:#fff}
+.num{width:80px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 8px}
+.tasks button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.todo{border:2px solid var(--accent);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.todo ol{margin:0;padding-left:20px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:520px;margin-bottom:10px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:center}th:first-child,td:first-child{text-align:left}
+td.yes{color:var(--ok);font-weight:800}
+.name{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 8px;max-width:100%}
+.msg{font-weight:800;min-height:1.5em}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.q{margin:14px 0}.q button{display:block;width:100%;max-width:520px;text-align:left;margin:5px 0;font-weight:400}
+.q button.ok,.q button.bad{border-color:currentColor;font-weight:800}
+</style>
+<div class="wrap">
+<div class="head"><h1>Малюємо в Scratch</h1><div class="row"><button id="sound" type="button"></button><button id="theme" type="button"></button></div></div>
+<p>Чотири теми: прочитай пояснення, склади програму з блоків, запусти її та виконай завдання.</p>
+<section class="card" id="shared" hidden></section>
+<nav id="nav" aria-label="Теми"></nav>
+<section class="card" id="theory"></section>
+<section class="card" id="guess"><h2>Вгадай координати</h2>
+ <p>На площині з’явилася червона точка. Впиши її координати. Відповідь зараховується, якщо x та y відрізняються від правильних не більше ніж на 50.</p>
+ <canvas id="gc" width="960" height="720" aria-label="Координатна площина з випадковою точкою"></canvas>
+ <form class="row" id="gform"><label>x: <input class="num" id="gx" type="number" required></label><label>y: <input class="num" id="gy" type="number" required></label>
+  <button class="go" id="gcheck">Перевірити</button><button type="button" id="gnext">Наступна точка</button></form>
+ <div class="msg" id="gmsg" aria-live="polite"></div><div id="gscore"></div>
+</section>
+<div class="lab">
+ <div class="card pal"><h3>Блоки</h3><div id="pal"></div></div>
+ <div class="card"><div class="todo"><h3>Що робити?</h3><p id="todoTask" aria-live="polite"></p>
+  <ol><li>Натисни «Стерти скрипт».</li><li>Додавай блоки зі стовпчика «Блоки» по порядку та впиши числа.</li><li>Щоб провести лінію: спочатку перейди в її початок, потім «опустити олівець», потім рухайся далі.</li><li>Натисни «⚑ Запустити», а потім «Перевірити завдання».</li></ol></div><h3>Мій скрипт</h3><div class="blk e">коли натиснуто ⚑</div><div id="script"></div>
+  <div class="row"><button id="example">Приклад</button><button id="clear">Стерти скрипт</button></div></div>
+ <div class="card"><h3>Сцена</h3>
+  <canvas id="stage" width="960" height="720" aria-label="Сцена Scratch 480 на 360"></canvas>
+  <div class="row"><button class="go" id="run">⚑ Запустити</button><button id="check">Перевірити завдання</button>
+   <label id="ansBox">відповідь: <input class="num" id="answer" type="number" value="10"></label></div>
+  <div id="pos" style="color:var(--muted);font-size:.9rem"></div>
+  <div class="msg" id="msg" aria-live="polite"></div>
+  <div class="row tasks" id="tasks"></div><p id="taskText"></p>
+ </div>
+</div>
+<section class="card"><h2>Перевір себе</h2><div id="quiz"></div></section>
+<section class="card"><h2>Таблиця прогресу</h2>
+ <p><label>Прізвище та ім’я: <input class="name" id="name" type="text" autocomplete="off"></label></p>
+ <div class="scroll"><table><thead><tr><th>Тема</th><th>Завдання 1</th><th>Завдання 2</th><th>Завдання 3</th><th>Тест</th><th>Помилки</th></tr></thead><tbody id="progress"></tbody></table></div>
+ <p id="total" class="msg"></p><div class="row"><button id="send" type="button" class="go">Скопіювати посилання з результатом</button><button id="wipe" type="button">Очистити результати</button></div>
+ <p id="sendMsg" aria-live="polite"></p><input class="name" id="link" type="text" readonly hidden style="width:100%" aria-label="Посилання з результатом">
+</section>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// блоки: [клас, шаблон, значення]
+const B={
+ goto:['m','перемістити в x: {0} y: {1}',[0,0]],
+ move:['m','перемістити на {0} кроків',[100]],
+ right:['m','повернути ↻ на {0} °',[90]],
+ left:['m','повернути ↺ на {0} °',[90]],
+ dir:['m','повернути в напрямку {0}',[90]],
+ down:['p','опустити олівець',[]],
+ up:['p','підняти олівець',[]],
+ color:['p','колір олівця {c}',['#2f6fd6']],
+ size:['p','розмір олівця {0}',[4]],
+ repeat:['c','повторити {0}',[4]],
+ if:['c','якщо {v} {o} {1} то',['відповідь','>',5]],
+ ifelse:['c','якщо {v} {o} {1} то',['відповідь','>',5]]
+};
+const n=(t,...a)=>({t,a:a.length?a:[...B[t][2]],...(B[t][0]==='c'?{body:[]}:{}),...(t==='ifelse'?{else:[]}:{})});
+const C=(t,a,body,els)=>({t,a,body,...(els?{else:els}:{})});
+// фігури-зразки
+const poly=(...p)=>p.slice(1).map((q,i)=>[...p[i],...q]);
+const sq=(x,y,s)=>poly([x,y],[x+s,y],[x+s,y-s],[x,y-s],[x,y]);
+const tri=s=>poly([0,0],[s,0],[s/2,s*Math.sqrt(3)/2],[0,0]);
+const ngon=(k,s)=>{let x=0,y=0,d=90,r=[];for(let i=0;i<k;i++){const a=d*Math.PI/180,X=x+s*Math.sin(a),Y=y+s*Math.cos(a);r.push([x,y,X,Y]);x=X;y=Y;d+=360/k}return r};
+const basic=['goto','move','right','left','dir','down','up','color','size'];
+const T=[
+{name:'1. Координати',pal:basic,
+ theory:`<h2>Система координат на сцені</h2><p>Сцена Scratch — це прямокутник <b>480 × 360</b>. Місце спрайта задають два числа: <b>x</b> (вліво чи вправо) та <b>y</b> (вгору чи вниз).</p>
+ <p>Центр сцени — точка <b>(0; 0)</b>. Праворуч x додатний, ліворуч від’ємний. Угорі y додатний, унизу від’ємний. Тому x буває від −240 до 240, а y від −180 до 180.</p>
+ <p><b>Спробуй:</b> натисни будь-де на сцені й подивись координати цієї точки. Щоб малювати, у Scratch додай розширення «Олівець».</p>`,
+ ex:[n('down'),n('goto',100,0),n('goto',100,80),n('up'),n('goto',-100,-80)],
+ tasks:[['Лінія','Намалюй відрізок від точки (−100; 0) до точки (100; 0).',poly([-100,0],[100,0])],
+  ['Трикутник','З’єднай точки (−100; −50), (100; −50), (0; 100) і повернись у першу.',poly([-100,-50],[100,-50],[0,100],[-100,-50])],
+  ['Дві лінії','Намалюй «плюс»: від (−80; 0) до (80; 0) і від (0; −80) до (0; 80). Не забудь піднімати олівець.',[[-80,0,80,0],[0,-80,0,80]]]],
+ quiz:[['Які координати центра сцени?',['(240; 180)','(0; 0)','(480; 360)'],1],['Точка (−150; 90) розташована…',['ліворуч угорі','праворуч унизу','ліворуч унизу'],0],['Яке найбільше значення x на сцені?',['180','360','240'],2],['Куди переміститься спрайт за командою «перемістити в x: 0 y: −100»?',['ліворуч від центра','нижче від центра','вище від центра'],1],['Яка координата змінюється, коли спрайт рухається тільки вгору?',['y','x','обидві'],0]]},
+{name:'2. Лінійні алгоритми',pal:basic,
+ theory:`<h2>Лінійні алгоритми</h2><p>У <b>лінійному алгоритмі</b> команди виконуються по черзі, зверху вниз, кожна один раз. Якщо поміняти команди місцями, малюнок може стати іншим.</p>
+ <p>Напрямки: <b>0</b> — вгору, <b>90</b> — вправо, <b>180</b> — вниз, <b>−90</b> — вліво. Щоб намалювати квадрат: пройди сторону, поверни на 90°, і так чотири рази.</p>
+ <p><b>У справжньому Scratch</b> почни скрипт так: «очистити все», «підняти олівець», «перемістити в x: 0 y: 0», «повернути в напрямку 90». На цьому сайті сцена очищається сама.</p>`,
+ ex:[n('down'),n('move',100),n('right',90),n('move',100),n('right',90),n('move',100)],
+ tasks:[['Квадрат','Почни в точці (0; 0) і намалюй квадрат зі стороною 100 праворуч і вниз від неї.',sq(0,0,100)],
+  ['Літера Г','Намалюй: з (0; 0) вгору на 120, потім вправо на 80.',poly([0,0],[0,120],[80,120])],
+  ['Трикутник','З (0; 0) намалюй рівносторонній трикутник зі стороною 120, основа йде вправо, вершина вгорі. Підказка: повертай на 120°.',tri(120)]],
+ quiz:[['Як виконуються команди лінійного алгоритму?',['У випадковому порядку','Одна за одною зверху вниз','Усі одночасно'],1],['Напрямок 90 у Scratch — це…',['вправо','вгору','вниз'],0],['На скільки градусів повертати, щоб намалювати квадрат?',['60','180','90'],2],['Що треба зробити, щоб спрайт під час руху залишав слід?',['підняти олівець','очистити все','опустити олівець'],2],['Спрайт у точці (0; 0), напрямок 90. Де він буде після «перемістити на 50 кроків»?',['(0; 50)','(50; 0)','(−50; 0)'],1]]},
+{name:'3. Розгалуження',pal:[...basic,'if','ifelse'],ans:true,
+ theory:`<h2>Алгоритми з розгалуженнями</h2><p><b>Розгалуження</b> дає програмі вибір. Блок <b>«якщо … то»</b> виконує команди тільки тоді, коли умова істинна. Блок <b>«якщо … то … інакше»</b> виконує одну з двох гілок.</p>
+ <p>У Scratch число можна отримати блоком «запитати … та чекати», і воно збережеться у <b>«відповідь»</b>. Тут впиши це число під сценою. Змінюй його й запускай програму знову.</p>`,
+ ex:[C('ifelse',['відповідь','>',5],[n('color','#d6432f'),n('down'),n('move',150)],[n('color','#2f6fd6'),n('down'),n('move',60)])],
+ tasks:[['Довга чи коротка','З (0; 0) вправо: якщо відповідь > 5, намалюй лінію 150, інакше лінію 50.',a=>poly([0,0],[a>5?150:50,0]),[10,2]],
+  ['Вгору чи вниз','З (0; 0): якщо відповідь > 0, лінія 100 вгору, інакше 100 вниз.',a=>poly([0,0],[0,a>0?100:-100]),[7,-3]],
+  ['Вибір фігури','Якщо відповідь = 3, намалюй трикутник (сторона 100, як у темі 2), інакше квадрат 100 праворуч і вниз від (0; 0).',a=>a==3?tri(100):sq(0,0,100),[3,4]]],
+ quiz:[['Коли виконуються команди всередині «якщо … то»?',['Завжди','Коли умова істинна','Коли умова хибна'],1],['відповідь = 2, умова «відповідь > 5». Яка гілка виконається?',['«інакше»','«то»','обидві'],0],['Скільки гілок має «якщо … то … інакше»?',['1','3','2'],2],['відповідь = 8, умова «відповідь < 10». Ця умова…',['істинна','хибна','не перевіряється'],0],['Умова «якщо … то» (без «інакше») хибна. Що станеться?',['Програма зупиниться','Команди всередині пропустяться','Команди виконаються двічі'],1]]},
+{name:'4. Цикли',pal:[...basic,'repeat','if','ifelse'],
+ theory:`<h2>Цикли</h2><p><b>Цикл</b> повторює команди кілька разів. Замість вісьмох блоків для квадрата досить блока <b>«повторити 4»</b> з двома командами всередині.</p>
+ <p>Правило багатокутника: щоб намалювати фігуру з <b>n</b> сторонами, повертай на <b>360 ÷ n</b> градусів. Цикл можна вкласти в інший цикл і отримати візерунок.</p>`,
+ ex:[n('down'),C('repeat',[12],[C('repeat',[4],[n('move',70),n('right',90)]),n('right',30)])],
+ tasks:[['Квадрат','З (0; 0) намалюй квадрат 100 праворуч і вниз за допомогою циклу.',sq(0,0,100),null,true],
+  ['Шестикутник','З (0; 0) у напрямку 90 намалюй шестикутник зі стороною 60, повертаючи за годинниковою стрілкою.',ngon(6,60),null,true],
+  ['Три квадрати','Намалюй три квадрати 50 × 50 в ряд. Лівий верхній кут першого в (0; 0), між квадратами відстань 20.',[...sq(0,0,50),...sq(70,0,50),...sq(140,0,50)],null,true]],
+ quiz:[['Що робить блок «повторити 5»?',['Виконує команди всередині 5 разів','Чекає 5 секунд','Малює п’ятикутник'],0],['На скільки градусів повертати для восьмикутника?',['8','45','60'],1],['«повторити 3» всередині «повторити 4»: скільки разів виконається внутрішня команда?',['7','4','12'],2],['Скільки разів треба повторити «перемістити, повернути на 120°», щоб вийшов трикутник?',['3','4','120'],0],['Який блок допомагає не писати однакові команди багато разів?',['якщо … то','повторити','підняти олівець'],1]]}
+];
+// звуки
+let soundOn=store.get('sound')!==false,audio;
+const SOUNDS={add:[520,780],run:[330,440,550],ok:[523,659,784,1047],bad:[250,180]};
+function sound(name){
+ if(!soundOn)return;
+ try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();
+  SOUNDS[name].forEach((f,i)=>{const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime+i*(name==='add'?.04:.11);
+   o.type=name==='bad'?'square':'triangle';o.frequency.value=f;v.gain.setValueAtTime(name==='bad'?.07:.18,t);v.gain.exponentialRampToValueAtTime(.001,t+.16);
+   o.connect(v);v.connect(audio.destination);o.start(t);o.stop(t+.17)})}catch(e){}
+}
+let cur=0,task=0,target=null,progs=[],slot,timer;
+const done=store.get('done')||{};
+const save=()=>store.set('progs',progs);
+const clone=o=>JSON.parse(JSON.stringify(o));
+// виконання програми: повертає відрізки й кроки
+function exec(prog,answer){
+ const s={x:0,y:0,d:90,pen:false,color:'#2f6fd6',size:4},frames=[],segs=[];let count=0;
+ const to=(x,y)=>{x=Math.max(-240,Math.min(240,x));y=Math.max(-180,Math.min(180,y));const g=s.pen?[s.x,s.y,x,y,s.color,s.size]:null;if(g)segs.push(g);s.x=x;s.y=y;return g};
+ (function go(list){for(const b of list){if(++count>3000)return;const a=b.a.map((v,i)=>typeof B[b.t][2][i]==='number'?Number(v)||0:v);let g=null;
+  switch(b.t){
+   case 'goto':g=to(a[0],a[1]);break;
+   case 'move':{const r=s.d*Math.PI/180;g=to(s.x+a[0]*Math.sin(r),s.y+a[0]*Math.cos(r));break}
+   case 'right':s.d+=a[0];break;case 'left':s.d-=a[0];break;case 'dir':s.d=a[0];break;
+   case 'down':s.pen=true;break;case 'up':s.pen=false;break;
+   case 'color':s.color=a[0];break;case 'size':s.size=Math.max(1,Math.min(40,a[0]));break;
+   case 'repeat':for(let i=0;i<Math.min(a[0],500)&&count<=3000;i++)go(b.body);continue;
+   default:{const v=a[0]==='x'?s.x:a[0]==='y'?s.y:answer,w=a[2],yes=a[1]==='>'?v>w:a[1]==='<'?v<w:Math.abs(v-w)<.5;go(yes?b.body:(b.else||[]));continue}
+  }
+  frames.push({g,x:s.x,y:s.y,d:s.d});}})(prog);
+ return {segs,frames,s};
+}
+const ctx=$('stage').getContext('2d');
+const P=(x,y)=>[(x+240)*2,(180-y)*2];
+function line(g,color,w,dash){ctx.beginPath();ctx.setLineDash(dash||[]);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap='round';ctx.moveTo(...P(g[0],g[1]));ctx.lineTo(...P(g[2],g[3]));ctx.stroke();ctx.setLineDash([])}
+function draw(segs=[],sp={x:0,y:0,d:90}){
+ ctx.clearRect(0,0,960,720);
+ for(let x=-200;x<=200;x+=50)line([x,-180,x,180],'#e3e9f5',1);
+ for(let y=-150;y<=150;y+=50)line([-240,y,240,y],'#e3e9f5',1);
+ line([-240,0,240,0],'#7d89a8',2);line([0,-180,0,180],'#7d89a8',2);
+ ctx.fillStyle='#4a5578';ctx.font='20px Nunito,sans-serif';
+ for(const x of [-200,-100,100,200])ctx.fillText(x,P(x,0)[0]-18,382);
+ for(const y of [-100,100])ctx.fillText(y,488,P(0,y)[1]+6);
+ ctx.fillText('x',940,348);ctx.fillText('y',488,24);ctx.fillText('0',488,382);
+ if(target)for(const g of target)line(g,'#f0a030',5,[12,12]);
+ for(const g of segs)line(g,g[4],g[5]*2);
+ // спрайт-стрілка
+ ctx.save();ctx.translate(...P(sp.x,sp.y));ctx.rotate((sp.d-90)*Math.PI/180);
+ ctx.beginPath();ctx.moveTo(20,0);ctx.lineTo(-14,-14);ctx.lineTo(-7,0);ctx.lineTo(-14,14);ctx.closePath();ctx.fillStyle='#f28c18';ctx.fill();ctx.strokeStyle='#7a4300';ctx.lineWidth=2;ctx.stroke();ctx.restore();
+}
+function reset(){clearInterval(timer);draw();$('msg').textContent='';$('pos').textContent='x: 0, y: 0, напрямок: 90'}
+function run(){
+ reset();const {frames}=exec(progs[cur],Number($('answer').value)),shown=[];let i=0;
+ const step=Math.max(1,Math.ceil(frames.length/60));
+ if(!frames.length){$('msg').textContent='Скрипт порожній. Додай блоки зліва.';return}
+ timer=setInterval(()=>{let f;for(let k=0;k<step&&i<frames.length;k++){f=frames[i++];if(f.g)shown.push(f.g)}
+  draw(shown,f);$('pos').textContent=`x: ${Math.round(f.x)}, y: ${Math.round(f.y)}, напрямок: ${Math.round(((f.d+179)%360+360)%360-179)}`;
+  if(i>=frames.length)clearInterval(timer)},160);
+}
+// перевірка: кожна точка однієї фігури лежить на іншій
+const dist=(px,py,g)=>{const dx=g[2]-g[0],dy=g[3]-g[1],t=Math.max(0,Math.min(1,((px-g[0])*dx+(py-g[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(px-g[0]-t*dx,py-g[1]-t*dy)};
+const covered=(a,b)=>a.every(g=>{for(let i=0;i<=20;i++){const x=g[0]+(g[2]-g[0])*i/20,y=g[1]+(g[3]-g[1])*i/20;if(!b.some(h=>dist(x,y,h)<3))return false}return true});
+const has=(l,t)=>l.some(b=>b.t===t||has(b.body||[],t)||has(b.else||[],t));
+function check(){
+ const t=T[cur].tasks[task],[,,shape,tests,loop]=t;run();
+ const ok=(tests||[0]).every(v=>{const want=tests?shape(v):shape,got=exec(progs[cur],v).segs;return covered(want,got)&&covered(got,want)});
+ const m=$('msg');
+ if(ok&&loop&&!has(progs[cur],'repeat')){m.className='msg bad';m.textContent='Малюнок правильний. Тепер зроби його з блоком «повторити».';sound('bad');return}
+ sound(ok?'ok':'bad');
+ if(ok){m.className='msg ok';m.textContent='★ Правильно! Завдання виконано.';done[cur+'-'+task]=1;store.set('done',done);renderTasks();renderProgress()}
+ else{m.className='msg bad';m.textContent=tests?`Ще не так. Перевір обидві гілки: відповідь ${tests[0]} і ${tests[1]}.`:'Ще не так. Порівняй свої лінії з помаранчевим пунктиром.'}
+}
+function setTarget(){const [, ,shape,tests]=T[cur].tasks[task];target=tests?shape(Number($('answer').value)):shape}
+function renderTasks(){
+ $('tasks').innerHTML='';T[cur].tasks.forEach((t,i)=>{const b=document.createElement('button');b.textContent=(done[cur+'-'+i]?'★ ':'')+'Завдання '+(i+1)+': '+t[0];b.setAttribute('aria-pressed',i===task);
+  b.onclick=()=>{task=i;setTarget();reset();renderTasks()};$('tasks').append(b)});
+ $('taskText').textContent=T[cur].tasks[task][1];
+ $('todoTask').innerHTML='';const h=document.createElement('b');h.textContent='Завдання '+(task+1)+': ';$('todoTask').append(h,T[cur].tasks[task][1]);
+}
+function renderList(list,host){
+ list.forEach((b,i)=>{
+  const [cls,tpl]=B[b.t],el=document.createElement('div');el.className='blk '+cls;
+  tpl.split(/(\{\w\})/).forEach(part=>{
+   const m=part.match(/^\{(\w)\}$/);
+   if(!m){if(part.trim())el.append(part.trim());return}
+   const k=m[1],idx=k==='c'||k==='v'?0:k==='o'?1:+k;let f;
+   if('cvo'.includes(k)){f=document.createElement('select');
+    const opts=k==='c'?[['#2f6fd6','синій'],['#d6432f','червоний'],['#177a45','зелений'],['#8a3ec4','фіолетовий'],['#1d2540','чорний']]:(k==='v'?['відповідь','x','y']:['>','<','=']).map(v=>[v,v]);
+    opts.forEach(([v,l])=>f.add(new Option(l,v)))}
+   else{f=document.createElement('input');f.type='number'}
+   f.value=b.a[idx];f.setAttribute('aria-label','значення');f.oninput=()=>{b.a[idx]=f.value;save()};el.append(f)});
+  const tools=document.createElement('span');tools.className='tools';
+  [['↑','Вище',-1],['↓','Нижче',1],['✕','Видалити',0]].forEach(([s,l,d])=>{const x=document.createElement('button');x.textContent=s;x.setAttribute('aria-label',l);
+   x.onclick=()=>{if(!d){list.splice(i,1);slot=progs[cur]}else{const j=i+d;if(j<0||j>=list.length)return;[list[i],list[j]]=[list[j],list[i]]}save();renderScript()};tools.append(x)});
+  el.append(tools);host.append(el);
+  for(const key of ['body','else'])if(b[key]){
+   if(key==='else'){const e=document.createElement('div');e.className='blk c';e.textContent='інакше';host.append(e)}
+   const inner=document.createElement('div');inner.className='inner';renderList(b[key],inner);addSlot(b[key],inner,'додавати всередину');host.append(inner)}
+ });
+}
+function addSlot(list,host,label){const s=document.createElement('button');s.className='slot'+(slot===list?' on':'');s.textContent=(slot===list?'▶ сюди додаються блоки':label);s.onclick=()=>{slot=list;renderScript()};host.append(s)}
+function renderScript(){const h=$('script');h.innerHTML='';renderList(progs[cur],h);addSlot(progs[cur],h,'додавати в кінець')}
+let qi=0;
+const errors=()=>{const e=$('errors');if(e)e.textContent=`Помилок у цьому тесті: ${done['e'+cur]||0}`};
+function renderQuiz(){
+ const h=$('quiz'),list=T[cur].quiz,[q,opts,right]=list[qi];h.innerHTML='';
+ const d=document.createElement('div');d.className='q';d.innerHTML=`<p>Питання ${qi+1} з ${list.length}</p><b>${q}</b>`;
+ const res=document.createElement('div');res.setAttribute('aria-live','polite');
+ const show=ok=>{res.className=ok?'msg ok':'msg bad';res.textContent=ok?'✓ Правильно':'✗ Спробуй ще раз'};
+ opts.forEach((o,j)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{d.querySelectorAll('button').forEach(x=>x.className='');const ok=j===right;sound(ok?'ok':'bad');if(!done['q'+cur+'-'+qi]){if(ok)done['q'+cur+'-'+qi]=1;else done['e'+cur]=(done['e'+cur]||0)+1;store.set('done',done);renderProgress();errors()}b.className=ok?'ok':'bad';show(ok)};d.append(b);
+  if(done['q'+cur+'-'+qi]&&j===right){b.className='ok';show(true)}});
+ d.append(res);h.append(d);
+ const err=document.createElement('div');err.id='errors';h.append(err);errors();
+ const nav=document.createElement('div');nav.className='row';
+ [['← Назад',-1],['Далі →',1]].forEach(([t,step])=>{const b=document.createElement('button');b.textContent=t;b.disabled=!list[qi+step];b.onclick=()=>{qi+=step;renderQuiz()};nav.append(b)});
+ h.append(nav);
+}
+function open(i){
+ cur=i;task=0;qi=0;slot=progs[i];
+ [...$('nav').children].forEach((b,j)=>b.setAttribute('aria-current',i===j));
+ $('theory').innerHTML=T[i].theory;$('ansBox').hidden=!T[i].ans;$('guess').hidden=i!==0;
+ $('pal').innerHTML='';T[i].pal.forEach(t=>{const b=document.createElement('button');b.className=B[t][0];
+  b.textContent=B[t][1].replace('{c}','…').replace('{v} {o} {1}','<умова>').replace(/\{\d\}/g,'( )')+(t==='ifelse'?' … інакше':'');
+  b.onclick=()=>{sound('add');slot.push(n(t));save();renderScript()};$('pal').append(b)});
+ setTarget();renderScript();renderTasks();renderQuiz();reset();
+}
+const saved=store.get('progs');
+progs=T.map((t,i)=>Array.isArray(saved?.[i])?saved[i]:clone(t.ex));
+T.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t.name;b.onclick=()=>{location.hash='t'+(i+1);open(i)};$('nav').append(b)});
+$('run').onclick=()=>{sound('run');run()};$('check').onclick=check;
+$('answer').oninput=()=>{setTarget();reset()};
+$('example').onclick=()=>{progs[cur]=clone(T[cur].ex);slot=progs[cur];save();renderScript();reset()};
+$('clear').onclick=()=>{progs[cur]=[];slot=progs[cur];save();renderScript();reset()};
+$('stage').onclick=e=>{const r=$('stage').getBoundingClientRect(),x=Math.round((e.clientX-r.left)/r.width*480-240),y=Math.round(180-(e.clientY-r.top)/r.height*360);$('pos').textContent=`Ти натиснув на точку x: ${x}, y: ${y}`};
+const fromHash=()=>{const m=location.hash.match(/^#t([1-4])$/);return m?m[1]-1:0};
+window.addEventListener('hashchange',()=>{if(fromHash()!==cur)open(fromHash())});
+open(fromHash());
+// вгадай координати
+const gctx=$('gc').getContext('2d');let pt,answered,right=store.get('guess')?.[0]||0,total=store.get('guess')?.[1]||0;
+function gdraw(guess){
+ const l=(g,c,w)=>{gctx.beginPath();gctx.strokeStyle=c;gctx.lineWidth=w;gctx.moveTo(...P(g[0],g[1]));gctx.lineTo(...P(g[2],g[3]));gctx.stroke()};
+ const dot=(p,c)=>{gctx.beginPath();gctx.arc(...P(...p),13,0,7);gctx.fillStyle=c;gctx.fill()};
+ gctx.clearRect(0,0,960,720);
+ for(let x=-200;x<=200;x+=50)l([x,-180,x,180],'#dbe2f1',2);
+ for(let y=-150;y<=150;y+=50)l([-240,y,240,y],'#dbe2f1',2);
+ l([-240,0,240,0],'#59668a',3);l([0,-180,0,180],'#59668a',3);
+ gctx.fillStyle='#38436a';gctx.font='bold 26px Nunito,sans-serif';
+ for(const x of [-200,-100,100,200])gctx.fillText(x,P(x,0)[0]-24,390);
+ for(const y of [-100,100])gctx.fillText(y,492,P(0,y)[1]+9);
+ gctx.fillText('x',935,345);gctx.fillText('y',492,30);gctx.fillText('0',492,390);
+ if(guess)dot(guess,'#3b5bdb');
+ dot(pt,'#d6332a');
+}
+const score=()=>$('gscore').textContent=`Правильно: ${right} з ${total}. Помилок: ${total-right}`;
+function next(){
+ const rnd=m=>Math.floor(Math.random()*(2*m+1))-m,old=pt;
+ do pt=[rnd(220),rnd(160)];while(old&&Math.hypot(pt[0]-old[0],pt[1]-old[1])<80);
+ answered=false;$('gform').reset();$('gmsg').textContent='';$('gcheck').disabled=false;gdraw();
+}
+$('gform').onsubmit=e=>{e.preventDefault();if(answered)return;
+ const x=Number($('gx').value),y=Number($('gy').value),ok=Math.abs(x-pt[0])<=50&&Math.abs(y-pt[1])<=50;
+ answered=true;sound(ok?'ok':'bad');total++;if(ok)right++;store.set('guess',[right,total]);renderProgress();$('gcheck').disabled=true;gdraw([x,y]);score();
+ $('gmsg').className='msg '+(ok?'ok':'bad');
+ $('gmsg').textContent=(ok?'★ Правильно!':'Не влучив.')+` Точні координати: (${pt[0]}; ${pt[1]}). Синя точка — твоя відповідь.`;
+};
+$('gnext').onclick=next;next();score();
+// таблиця прогресу
+function renderProgress(){
+ let tasks=0,tests=0;
+ $('progress').innerHTML=T.map((t,i)=>{
+  const cells=t.tasks.map((_,j)=>{const ok=done[i+'-'+j];if(ok)tasks++;return ok?'<td class="yes">★ виконано</td>':'<td>—</td>'}).join('');
+  const q=t.quiz.filter((_,j)=>done['q'+i+'-'+j]).length;tests+=q;
+  return `<tr><td>${t.name}</td>${cells}<td${q===5?' class="yes"':''}>${q} з 5</td><td>${done['e'+i]||0}</td></tr>`}).join('');
+ $('total').textContent=`Завдання: ${tasks} з 12. Тести: ${tests} з 20. Вгадай координати: ${right} з ${total}, помилок: ${total-right}.`;
+}
+$('name').value=store.get('name')||'';$('name').oninput=()=>store.set('name',$('name').value);
+let sure;
+$('wipe').onclick=()=>{
+ if(!sure){$('wipe').textContent='Натисни ще раз, щоб стерти';sure=setTimeout(()=>{sure=0;$('wipe').textContent='Очистити результати'},3000);return}
+ clearTimeout(sure);sure=0;$('wipe').textContent='Очистити результати';
+ for(const k in done)delete done[k];right=total=0;store.set('done',done);store.set('guess',[0,0]);$('name').value='';store.set('name','');
+ score();qi=0;renderTasks();renderQuiz();renderProgress();
+};
+renderProgress();
+// посилання з результатом: #r-завдання-тести-правильно-всього-ім'я
+const mask=(key,w)=>{let m=0;for(let i=0;i<4;i++)for(let j=0;j<w;j++)if(done[key(i,j)])m|=1<<(i*w+j);return m.toString(16)};
+const toHex=t=>[...new TextEncoder().encode(t)].map(b=>b.toString(16).padStart(2,'0')).join('');
+const fromHex=h=>new TextDecoder().decode(new Uint8Array((h.match(/../g)||[]).map(x=>parseInt(x,16))));
+$('send').onclick=()=>{
+ if(!$('name').value.trim()){$('sendMsg').textContent='Спочатку впиши прізвище та ім’я.';$('name').focus();return}
+ if(window.top!==window){$('sendMsg').textContent='У перегляді Claude посилання не працює. Воно запрацює, коли сайт розміщено в інтернеті.';return}
+ const url=location.href.split('#')[0]+'#r-'+[mask((i,j)=>i+'-'+j,3),mask((i,j)=>'q'+i+'-'+j,5),right,total,toHex($('name').value.trim().slice(0,60)),...T.map((_,i)=>done['e'+i]||0)].join('-');
+ const f=$('link');f.hidden=false;f.value=url;
+ const manual=()=>{f.select();$('sendMsg').textContent='Скопіюй посилання з поля нижче та надішли вчителю.'};
+ navigator.clipboard?navigator.clipboard.writeText(url).then(()=>$('sendMsg').textContent='Посилання скопійовано. Надішли його вчителю.',manual):manual();
+};
+function showShared(){
+ const m=location.hash.match(/^#r-([0-9a-f]+)-([0-9a-f]+)-(\d+)-(\d+)-([0-9a-f]+)((?:-\d+){4})?$/),box=$('shared');box.hidden=!m;if(!m)return;
+ const a=parseInt(m[1],16),b=parseInt(m[2],16),bit=(v,i,j,w)=>v>>(i*w+j)&1;
+ box.innerHTML='<h2></h2><div class="scroll"><table><thead><tr><th>Тема</th><th>Завдання 1</th><th>Завдання 2</th><th>Завдання 3</th><th>Тест</th><th>Помилки</th></tr></thead><tbody></tbody></table></div><p></p>';
+ const errs=(m[6]||'').split('-').slice(1);
+ box.querySelector('h2').textContent='Результат: '+fromHex(m[5]);
+ box.querySelector('tbody').innerHTML=T.map((t,i)=>`<tr><td>${t.name}</td>${[0,1,2].map(j=>bit(a,i,j,3)?'<td class="yes">★ виконано</td>':'<td>—</td>').join('')}<td>${[0,1,2,3,4].filter(j=>bit(b,i,j,5)).length} з 5</td><td>${errs[i]??'—'}</td></tr>`).join('');
+ box.querySelector('p').textContent=`Вгадай координати: ${m[3]} з ${m[4]}, помилок: ${m[4]-m[3]}.`;
+}
+window.addEventListener('hashchange',showShared);showShared();
+// кнопка звуку
+const soundLabel=()=>$('sound').textContent=soundOn?'🔊 Звук':'🔇 Без звуку';
+$('sound').onclick=()=>{soundOn=!soundOn;store.set('sound',soundOn);soundLabel();sound('add')};
+soundLabel();
+// перемикач день / ніч
+const root=document.documentElement,darkOS=matchMedia('(prefers-color-scheme: dark)');
+const isNight=()=>root.dataset.theme?root.dataset.theme==='dark':darkOS.matches;
+const label=()=>{$('theme').textContent=isNight()?'☀️ День':'🌙 Ніч'};
+const savedTheme=store.get('theme');if(savedTheme)root.dataset.theme=savedTheme;
+$('theme').onclick=()=>{root.dataset.theme=isNight()?'light':'dark';store.set('theme',root.dataset.theme);label()};
+darkOS.addEventListener('change',label);
+new MutationObserver(label).observe(root,{attributes:true,attributeFilter:['data-theme']});
+label();
+</script>
+</html>
